@@ -8,6 +8,8 @@ const Home = () => {
 	const [isCountdown, setIsCountdown] = useState(false);
 	const [countdownValue, setCountdownValue] = useState(15);
 	const [initialValue, setInitialValue] = useState(0);
+	const [alertTime, setAlertTime] = useState("");
+	const [alertTriggered, setAlertTriggered] = useState(false);
 
 	useEffect(() => {
 		if (!isRunning) return undefined;
@@ -29,6 +31,17 @@ const Home = () => {
 		return () => clearInterval(intervalId);
 	}, [isRunning, isCountdown]);
 
+	useEffect(() => {
+		if (alertTime !== "" && seconds === Number(alertTime) && !alertTriggered) {
+			setAlertTriggered(true);
+		}
+	}, [seconds, alertTime, alertTriggered]);
+
+	const handleAlertTimeChange = (value) => {
+		setAlertTime(value);
+		setAlertTriggered(false);
+	};
+
 	const startCountDown = () => {
 		const safeValue = Number.isNaN(countdownValue)
 			? 0
@@ -45,6 +58,7 @@ const Home = () => {
 		setInitialValue(0);
 		setSeconds(0);
 		setIsRunning(true);
+		setAlertTriggered(false);
 	};
 
 	const stopCounter = () => setIsRunning(false);
@@ -57,6 +71,7 @@ const Home = () => {
 	const resetCounter = () => {
 		setSeconds(initialValue);
 		setIsRunning(false);
+		setAlertTriggered(false);
 	};
 
 	const isCountdownFinished = isCountdown && seconds === 0;
@@ -73,6 +88,9 @@ const Home = () => {
 			onResume={resumeCounter}
 			onReset={resetCounter}
 			isCountdownFinished={isCountdownFinished}
+			alertTime={alertTime}
+			onAlertTimeChange={handleAlertTimeChange}
+			alertTriggered={alertTriggered}
 		/>
 	);
 };

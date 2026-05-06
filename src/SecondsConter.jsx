@@ -1,4 +1,5 @@
 import React from "react";
+import Digit from "./js/component/Digit";
 
 const SecondsConter = ({
 	seconds,
@@ -11,8 +12,11 @@ const SecondsConter = ({
 	onResume,
 	onReset,
 	isCountdownFinished,
+	alertTime,
+	onAlertTimeChange,
+	alertTriggered,
 }) => {
-	const formattedSeconds = String(Math.max(0, seconds)).padStart(6, "0");
+	const digits = String(Math.max(0, seconds)).padStart(6, "0").split("");
 
 	return (
 		/* Bootstrap layout: container + row + col para centrar en responsive. */
@@ -24,14 +28,17 @@ const SecondsConter = ({
 						<div className="card-body">
 							<h4 className="text-center mb-3">Contador Simple</h4>
 
-							{/* Vista del tiempo (classes Bootstrap de texto/fondo/espaciado). */}
+							{/* Vista del tiempo: cada dígito se renderiza como componente Digit independiente. */}
 							<div className="bg-light rounded text-center py-3 mb-3 d-flex flex-column align-items-center">
 								<div className="d-flex align-items-center justify-content-center mb-0">
 									{/* Ícono Font Awesome a la izquierda del contador */}
 									<i className={isCountdown ? "fas fa-hourglass-end text-primary me-2" : "fas fa-stopwatch text-secondary me-2"} style={{fontSize: "2rem"}} aria-label="icono contador"></i>
-									<div className="display-5 fw-bold mb-0">{formattedSeconds}</div>
+									{/* Iteración sobre los 6 dígitos, cada uno recibe su valor por props */}
+									{digits.map((digit, index) => (
+										<Digit key={index} value={digit} />
+									))}
 								</div>
-								<small className="text-muted">
+								<small className="text-muted mt-2">
 									{isCountdown ? "Modo regresiva" : "Modo normal"}
 								</small>
 							</div>
@@ -75,10 +82,34 @@ const SecondsConter = ({
 								</button>
 							</div>
 
-							{/* Feedback visual al terminar la regresiva. */}
-							{isCountdownFinished && (
-								<div className="alert alert-info mt-3 mb-0 py-2" role="alert">
-									La cuenta regresiva llegó a cero.
+						{/* Input para configurar alerta en un tiempo específico. */}
+						<label htmlFor="alertTime" className="form-label mb-1 mt-3">
+							Alertar al llegar a
+						</label>
+						<div className="input-group mb-3">
+							<input
+								id="alertTime"
+								type="number"
+								min="0"
+								className="form-control"
+								value={alertTime}
+								placeholder="Ej: 10"
+								onChange={(e) => onAlertTimeChange(e.target.value)}
+							/>
+							<span className="input-group-text">seg</span>
+						</div>
+
+						{/* Feedback visual al terminar la regresiva. */}
+						{isCountdownFinished && (
+							<div className="alert alert-info mt-3 mb-0 py-2" role="alert">
+								La cuenta regresiva llegó a cero.
+							</div>
+						)}
+
+						{/* Alerta cuando se alcanza el tiempo configurado. */}
+						{alertTriggered && (
+							<div className="alert alert-warning mt-3 mb-0 py-2" role="alert">
+								¡Tiempo alcanzado: {alertTime} segundos!
 								</div>
 							)}
 						</div>
